@@ -368,11 +368,7 @@ canvas {
   <div id="stageSelect" class="overlay-screen hidden">
     <button class="back-btn" id="backToTitle">← 戻る</button>
     <h2>ステージ選択</h2>
-    <div class="mode-toggle">
-      <button class="mode-btn active" id="modeWord">ワード討伐</button>
-      <button class="mode-btn" id="modeFree">自由発声</button>
-    </div>
-    <div class="mode-desc" id="modeDesc">敵の頭上のワードを発声して討伐！</div>
+    <div class="mode-desc">何でも叫んで敵を倒せ！ワード付きの敵はそのワードを言わないとダメ♡</div>
     <div class="stage-grid" id="stageGrid"></div>
   </div>
 
@@ -408,7 +404,7 @@ const titleCvs = document.getElementById('titleCanvas');
 const tCtx = titleCvs.getContext('2d');
 let titleAnimFrame = 0;
 
-// Anime-style girl pixel art data (each girl is a set of drawing commands)
+// Title screen character drawing using the Aigis-style SD system
 function drawTitleCharacters() {
   tCtx.clearRect(0, 0, 960, 540);
   titleAnimFrame++;
@@ -430,42 +426,38 @@ function drawTitleCharacters() {
     drawHeart(tCtx, hx, hy, hs, `rgba(255,${100+i*10},${150+i*8},${alpha})`);
   }
 
-  // Draw 4 girls at different positions
-  const bob0 = Math.sin(titleAnimFrame * 0.03) * 4;
-  const bob1 = Math.sin(titleAnimFrame * 0.03 + 1.5) * 4;
-  const bob2 = Math.sin(titleAnimFrame * 0.03 + 3) * 4;
-  const bob3 = Math.sin(titleAnimFrame * 0.03 + 4.5) * 4;
+  const bobs = [0,1.5,3,4.5].map(o => Math.sin(titleAnimFrame * 0.03 + o) * 4);
 
-  // Girl 1: Pink hair warrior (left)
-  drawAnimeGirl(tCtx, 120, 320 + bob0, {
+  // Girl 1: Pink warrior (left)
+  drawTitleGirl(tCtx, 120, 310 + bobs[0], 70, {
     hairColor: '#ff69b4', skinColor: '#ffe0d0', eyeColor: '#e91e90',
-    outfitColor: '#ff1493', outfitColor2: '#c71585',
-    hairStyle: 'long', accessory: 'ribbon', pose: 'wink',
-    scale: 2.8,
+    outfitColor: '#ff1493', skirtColor: '#c71585', shoeColor: '#aa1070',
+    longHair: true, accessory: 'ribbon', weapon: 'sword',
+    pose: 'wink',
   });
 
-  // Girl 2: Blue hair mage (center-left)
-  drawAnimeGirl(tCtx, 340, 340 + bob1, {
+  // Girl 2: Blue mage (center-left)
+  drawTitleGirl(tCtx, 340, 320 + bobs[1], 65, {
     hairColor: '#7ec8e3', skinColor: '#fff0e8', eyeColor: '#4a90d9',
-    outfitColor: '#6a5acd', outfitColor2: '#483d8b',
-    hairStyle: 'twintail', accessory: 'hat', pose: 'peace',
-    scale: 2.6,
+    outfitColor: '#6a5acd', skirtColor: '#483d8b', shoeColor: '#3a2a6a',
+    longHair: false, accessory: 'hat', weapon: 'staff',
+    pose: 'peace',
   });
 
-  // Girl 3: Red hair fighter (center-right)
-  drawAnimeGirl(tCtx, 620, 330 + bob2, {
+  // Girl 3: Red fighter (center-right)
+  drawTitleGirl(tCtx, 620, 315 + bobs[2], 68, {
     hairColor: '#ff4444', skinColor: '#ffe5d5', eyeColor: '#ff2222',
-    outfitColor: '#dc143c', outfitColor2: '#8b0000',
-    hairStyle: 'short', accessory: 'horns', pose: 'confident',
-    scale: 2.7,
+    outfitColor: '#dc143c', skirtColor: '#8b0000', shoeColor: '#660000',
+    longHair: false, accessory: 'horns', weapon: 'axe',
+    pose: 'confident',
   });
 
   // Girl 4: Blonde healer (right)
-  drawAnimeGirl(tCtx, 840, 325 + bob3, {
+  drawTitleGirl(tCtx, 840, 315 + bobs[3], 65, {
     hairColor: '#ffd700', skinColor: '#fff2e6', eyeColor: '#32cd32',
-    outfitColor: '#fff', outfitColor2: '#90ee90',
-    hairStyle: 'long', accessory: 'halo', pose: 'shy',
-    scale: 2.6,
+    outfitColor: '#fff', skirtColor: '#90ee90', shoeColor: '#60aa60',
+    longHair: true, accessory: 'halo', weapon: 'book',
+    pose: 'shy',
   });
 
   // Sparkle effects
@@ -475,6 +467,112 @@ function drawTitleCharacters() {
     const sa = 0.3 + Math.sin(titleAnimFrame * 0.08 + i) * 0.3;
     drawSparkle(tCtx, sx, sy, 4, sa);
   }
+}
+
+// Full title girl using shared drawChibiHead/drawChibiBody + extras
+function drawTitleGirl(c, x, y, size, opts) {
+  const s = size;
+  c.save();
+
+  // Body
+  drawChibiBody(c, x, y + s*0.05, s*0.85, {
+    outfitColor: opts.outfitColor, skinColor: opts.skinColor,
+    showSkin: true, skirt: true, skirtColor: opts.skirtColor,
+    legColor: opts.skinColor, shoeColor: opts.shoeColor,
+    leftArmAngle: opts.pose === 'peace' ? -0.5 : opts.pose === 'wink' ? 0.5 : 0.3,
+    rightArmAngle: opts.pose === 'peace' ? -0.8 : opts.pose === 'confident' ? 0.5 : -0.3,
+    armColor: opts.skinColor,
+  });
+
+  // Weapon
+  if (opts.weapon === 'sword') {
+    c.strokeStyle = '#ccc';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(x + s*0.4, y - s*0.1);
+    c.lineTo(x + s*0.5, y - s*0.5);
+    c.stroke();
+    c.fillStyle = '#ffd93d';
+    c.fillRect(x + s*0.37, y - s*0.12, s*0.08, s*0.06);
+  } else if (opts.weapon === 'staff') {
+    c.strokeStyle = '#8b6acd';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(x - s*0.4, y - s*0.2);
+    c.lineTo(x - s*0.4, y + s*0.55);
+    c.stroke();
+    c.fillStyle = '#dda0ff';
+    c.beginPath();
+    c.arc(x - s*0.4, y - s*0.25, s*0.06, 0, Math.PI*2);
+    c.fill();
+  } else if (opts.weapon === 'axe') {
+    c.strokeStyle = '#8b4513';
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(x + s*0.35, y - s*0.1);
+    c.lineTo(x + s*0.35, y + s*0.4);
+    c.stroke();
+    c.fillStyle = '#aaa';
+    c.beginPath();
+    c.moveTo(x + s*0.25, y - s*0.15);
+    c.quadraticCurveTo(x + s*0.55, y - s*0.2, x + s*0.45, y + s*0.05);
+    c.lineTo(x + s*0.3, y - s*0.05);
+    c.fill();
+  } else if (opts.weapon === 'book') {
+    c.fillStyle = '#8fbc8f';
+    c.fillRect(x - s*0.22, y + s*0.15, s*0.2, s*0.14);
+    c.fillStyle = '#fff';
+    c.fillRect(x - s*0.2, y + s*0.17, s*0.16, s*0.1);
+  }
+
+  // Head (using shared system)
+  drawChibiHead(c, x, y - s*0.32, s*0.8, {
+    hairColor: opts.hairColor, skinColor: opts.skinColor,
+    eyeColor: opts.eyeColor, longHair: opts.longHair,
+    mouthOpen: opts.pose === 'wink' || opts.pose === 'confident',
+  });
+
+  // Accessories
+  if (opts.accessory === 'ribbon') {
+    c.fillStyle = '#ff1493';
+    c.beginPath();
+    c.moveTo(x - s*0.05, y - s*0.65);
+    c.lineTo(x - s*0.2, y - s*0.78);
+    c.lineTo(x - s*0.05, y - s*0.7);
+    c.lineTo(x + s*0.1, y - s*0.78);
+    c.lineTo(x - s*0.05, y - s*0.65);
+    c.fill();
+  } else if (opts.accessory === 'hat') {
+    c.fillStyle = '#6a5acd';
+    c.beginPath();
+    c.moveTo(x, y - s*0.95);
+    c.lineTo(x - s*0.3, y - s*0.58);
+    c.lineTo(x + s*0.3, y - s*0.58);
+    c.fill();
+    c.fillStyle = '#ffd93d';
+    c.beginPath();
+    c.arc(x, y - s*0.6, s*0.04, 0, Math.PI*2);
+    c.fill();
+  } else if (opts.accessory === 'horns') {
+    c.fillStyle = '#ff4444';
+    [-1,1].forEach(side => {
+      c.beginPath();
+      c.moveTo(x + side*s*0.18, y - s*0.6);
+      c.lineTo(x + side*s*0.28, y - s*0.82);
+      c.lineTo(x + side*s*0.1, y - s*0.58);
+      c.fill();
+    });
+  } else if (opts.accessory === 'halo') {
+    c.strokeStyle = '#ffd700';
+    c.lineWidth = 3;
+    c.globalAlpha = 0.6 + Math.sin(titleAnimFrame * 0.05) * 0.2;
+    c.beginPath();
+    c.ellipse(x, y - s*0.72, s*0.18, s*0.05, 0, 0, Math.PI*2);
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+
+  c.restore();
 }
 
 function drawHeart(c, x, y, size, color) {
@@ -502,278 +600,6 @@ function drawSparkle(c, x, y, size, alpha) {
   c.moveTo(x + size*0.6, y - size*0.6); c.lineTo(x - size*0.6, y + size*0.6);
   c.stroke();
   c.restore();
-}
-
-function drawAnimeGirl(c, x, y, opts) {
-  const s = opts.scale || 2.5;
-  c.save();
-  c.translate(x, y);
-
-  // ---- Legs ----
-  c.fillStyle = opts.skinColor;
-  // Left leg
-  c.fillRect(-8*s, 18*s, 5*s, 16*s);
-  // Right leg
-  c.fillRect(3*s, 18*s, 5*s, 16*s);
-  // Thigh-high stockings
-  c.fillStyle = opts.outfitColor2;
-  c.fillRect(-8*s, 26*s, 5*s, 8*s);
-  c.fillRect(3*s, 26*s, 5*s, 8*s);
-  // Shoes
-  c.fillStyle = opts.outfitColor;
-  c.fillRect(-9*s, 33*s, 6*s, 3*s);
-  c.fillRect(2*s, 33*s, 6*s, 3*s);
-
-  // ---- Body / Outfit ----
-  // Torso
-  c.fillStyle = opts.outfitColor;
-  c.fillRect(-9*s, 4*s, 18*s, 15*s);
-  // Outfit detail — neckline
-  c.fillStyle = opts.skinColor;
-  c.beginPath();
-  c.moveTo(-4*s, 4*s);
-  c.lineTo(0, 8*s);
-  c.lineTo(4*s, 4*s);
-  c.fill();
-  // Outfit highlight
-  c.fillStyle = 'rgba(255,255,255,0.15)';
-  c.fillRect(-8*s, 5*s, 7*s, 6*s);
-  // Belt / skirt line
-  c.fillStyle = opts.outfitColor2;
-  c.fillRect(-10*s, 14*s, 20*s, 3*s);
-  // Mini skirt
-  c.fillStyle = opts.outfitColor;
-  c.beginPath();
-  c.moveTo(-10*s, 14*s);
-  c.lineTo(-12*s, 22*s);
-  c.lineTo(12*s, 22*s);
-  c.lineTo(10*s, 14*s);
-  c.fill();
-  // Skirt pleat lines
-  c.strokeStyle = opts.outfitColor2;
-  c.lineWidth = 1;
-  c.beginPath();
-  c.moveTo(-3*s, 14*s); c.lineTo(-4*s, 22*s);
-  c.moveTo(3*s, 14*s); c.lineTo(4*s, 22*s);
-  c.stroke();
-
-  // ---- Arms ----
-  c.fillStyle = opts.skinColor;
-  if (opts.pose === 'peace') {
-    // Peace sign — right arm up
-    c.fillRect(-13*s, 5*s, 4*s, 12*s);
-    c.save();
-    c.translate(12*s, 0);
-    c.rotate(-0.3);
-    c.fillRect(-2*s, -4*s, 4*s, 12*s);
-    // Peace fingers
-    c.fillRect(-1*s, -8*s, 2*s, 5*s);
-    c.fillRect(1*s, -8*s, 2*s, 5*s);
-    c.restore();
-  } else if (opts.pose === 'wink') {
-    // Arm on hip
-    c.fillRect(-13*s, 6*s, 4*s, 10*s);
-    c.save();
-    c.translate(10*s, 12*s);
-    c.rotate(0.4);
-    c.fillRect(0, -4*s, 4*s, 8*s);
-    c.restore();
-  } else if (opts.pose === 'shy') {
-    // Hands together in front
-    c.fillRect(-12*s, 6*s, 4*s, 10*s);
-    c.fillRect(8*s, 6*s, 4*s, 10*s);
-    c.fillRect(-3*s, 14*s, 6*s, 4*s); // hands clasped
-  } else {
-    // Confident — hands on hips
-    c.save();
-    c.translate(-10*s, 8*s);
-    c.rotate(0.4);
-    c.fillRect(0, 0, 4*s, 10*s);
-    c.restore();
-    c.save();
-    c.translate(10*s, 8*s);
-    c.rotate(-0.4);
-    c.fillRect(-4*s, 0, 4*s, 10*s);
-    c.restore();
-  }
-
-  // ---- Head ----
-  // Neck
-  c.fillStyle = opts.skinColor;
-  c.fillRect(-2*s, 0, 4*s, 5*s);
-
-  // Hair back (behind head)
-  c.fillStyle = opts.hairColor;
-  if (opts.hairStyle === 'long') {
-    c.fillRect(-11*s, -18*s, 22*s, 40*s);
-    // Hair curve
-    c.beginPath();
-    c.ellipse(0, -18*s, 11*s, 4*s, 0, 0, Math.PI, true);
-    c.fill();
-  } else if (opts.hairStyle === 'twintail') {
-    c.fillRect(-10*s, -18*s, 20*s, 20*s);
-    // Twintails
-    c.fillRect(-16*s, -8*s, 6*s, 30*s);
-    c.fillRect(10*s, -8*s, 6*s, 30*s);
-    // Ribbons on twintails
-    c.fillStyle = '#ff69b4';
-    c.fillRect(-17*s, -8*s, 8*s, 3*s);
-    c.fillRect(9*s, -8*s, 8*s, 3*s);
-    c.fillStyle = opts.hairColor;
-  } else {
-    // Short hair
-    c.fillRect(-10*s, -18*s, 20*s, 16*s);
-    c.fillRect(-11*s, -14*s, 3*s, 10*s);
-    c.fillRect(8*s, -14*s, 3*s, 10*s);
-  }
-
-  // Face
-  c.fillStyle = opts.skinColor;
-  c.fillRect(-8*s, -14*s, 16*s, 16*s);
-  // Face rounded bottom
-  c.beginPath();
-  c.ellipse(0, 2*s, 8*s, 3*s, 0, 0, Math.PI);
-  c.fill();
-
-  // Blush
-  c.fillStyle = 'rgba(255,150,150,0.4)';
-  c.beginPath();
-  c.ellipse(-6*s, -2*s, 3*s, 1.5*s, 0, 0, Math.PI*2);
-  c.fill();
-  c.beginPath();
-  c.ellipse(6*s, -2*s, 3*s, 1.5*s, 0, 0, Math.PI*2);
-  c.fill();
-
-  // Eyes
-  if (opts.pose === 'wink') {
-    // Left eye open, right eye wink
-    drawAnimeEye(c, -4*s, -6*s, s, opts.eyeColor, false);
-    // Wink (curved line)
-    c.strokeStyle = opts.eyeColor;
-    c.lineWidth = 1.5*s;
-    c.beginPath();
-    c.arc(4*s, -5*s, 2*s, 0.2, Math.PI - 0.2);
-    c.stroke();
-  } else if (opts.pose === 'shy') {
-    // Looking down / shy eyes
-    drawAnimeEye(c, -4*s, -5*s, s * 0.8, opts.eyeColor, true);
-    drawAnimeEye(c, 4*s, -5*s, s * 0.8, opts.eyeColor, true);
-  } else {
-    drawAnimeEye(c, -4*s, -6*s, s, opts.eyeColor, false);
-    drawAnimeEye(c, 4*s, -6*s, s, opts.eyeColor, false);
-  }
-
-  // Mouth
-  c.fillStyle = '#ff8090';
-  if (opts.pose === 'wink' || opts.pose === 'confident') {
-    // Open smile
-    c.beginPath();
-    c.arc(0, -1*s, 2*s, 0.1, Math.PI - 0.1);
-    c.fill();
-  } else if (opts.pose === 'shy') {
-    // Small mouth
-    c.beginPath();
-    c.arc(0, -1*s, 1*s, 0.2, Math.PI - 0.2);
-    c.stroke();
-  } else {
-    // Smile
-    c.strokeStyle = '#ff8090';
-    c.lineWidth = 1*s;
-    c.beginPath();
-    c.arc(0, -2*s, 2*s, 0.2, Math.PI - 0.2);
-    c.stroke();
-  }
-
-  // Hair bangs (on top of face)
-  c.fillStyle = opts.hairColor;
-  // Center bang
-  c.beginPath();
-  c.moveTo(-6*s, -14*s);
-  c.lineTo(-1*s, -8*s);
-  c.lineTo(1*s, -14*s);
-  c.fill();
-  c.beginPath();
-  c.moveTo(-1*s, -14*s);
-  c.lineTo(2*s, -7*s);
-  c.lineTo(5*s, -14*s);
-  c.fill();
-  // Side bangs
-  c.fillRect(-9*s, -14*s, 3*s, 8*s);
-  c.fillRect(6*s, -14*s, 3*s, 8*s);
-
-  // Accessories
-  if (opts.accessory === 'ribbon') {
-    c.fillStyle = '#ff1493';
-    c.beginPath();
-    c.moveTo(-2*s, -17*s);
-    c.lineTo(-8*s, -22*s);
-    c.lineTo(-2*s, -19*s);
-    c.lineTo(4*s, -22*s);
-    c.lineTo(-2*s, -17*s);
-    c.fill();
-    c.fillStyle = '#ff69b4';
-    c.beginPath();
-    c.arc(-2*s, -18*s, 1.5*s, 0, Math.PI*2);
-    c.fill();
-  } else if (opts.accessory === 'hat') {
-    c.fillStyle = '#6a5acd';
-    c.beginPath();
-    c.moveTo(0, -30*s);
-    c.lineTo(-12*s, -15*s);
-    c.lineTo(12*s, -15*s);
-    c.fill();
-    c.fillStyle = '#ffd93d';
-    c.beginPath();
-    c.arc(0, -16*s, 2*s, 0, Math.PI*2);
-    c.fill();
-  } else if (opts.accessory === 'horns') {
-    c.fillStyle = '#ff4444';
-    c.beginPath();
-    c.moveTo(-7*s, -16*s);
-    c.lineTo(-10*s, -24*s);
-    c.lineTo(-4*s, -16*s);
-    c.fill();
-    c.beginPath();
-    c.moveTo(4*s, -16*s);
-    c.lineTo(10*s, -24*s);
-    c.lineTo(7*s, -16*s);
-    c.fill();
-  } else if (opts.accessory === 'halo') {
-    c.strokeStyle = '#ffd700';
-    c.lineWidth = 2*s;
-    c.globalAlpha = 0.6 + Math.sin(titleAnimFrame * 0.05) * 0.2;
-    c.beginPath();
-    c.ellipse(0, -20*s, 8*s, 2*s, 0, 0, Math.PI*2);
-    c.stroke();
-    c.globalAlpha = 1;
-  }
-
-  c.restore();
-}
-
-function drawAnimeEye(c, x, y, s, color, halfClosed) {
-  // Eye white
-  c.fillStyle = '#fff';
-  const eyeH = halfClosed ? 2.5*s : 4*s;
-  c.fillRect(x - 2.5*s, y - eyeH/2, 5*s, eyeH);
-
-  // Iris
-  c.fillStyle = color;
-  const irisH = halfClosed ? 1.8*s : 3*s;
-  c.fillRect(x - 1.5*s, y - irisH/2, 3*s, irisH);
-
-  // Pupil
-  c.fillStyle = '#111';
-  const pupilH = halfClosed ? 1*s : 2*s;
-  c.fillRect(x - 0.8*s, y - pupilH/2, 1.6*s, pupilH);
-
-  // Highlight
-  c.fillStyle = '#fff';
-  c.fillRect(x + 0.5*s, y - 1.5*s, 1.2*s, 1.2*s);
-
-  // Eyelid top line
-  c.fillStyle = '#333';
-  c.fillRect(x - 2.8*s, y - eyeH/2 - 0.5*s, 5.6*s, 1*s);
 }
 
 // Title animation loop
@@ -1189,7 +1015,7 @@ let game = {
   stageScores: [0, 0, 0],
   magicCircles: [],
   attackEffects: [],
-  gameMode: 'word', // 'word' or 'free'
+  gameMode: 'hybrid', // always hybrid now
   frameCount: 0,
   lightningTimer: 0,
 };
@@ -1218,117 +1044,389 @@ function getPathY(x) {
 }
 
 // ============================================================
-// SPRITE DRAWING (pixel art style)
+// AIGIS-STYLE SD CHARACTER DRAWING
 // ============================================================
-function drawPixelArt(x, y, pixels, scale, colors) {
-  const s = scale;
-  for (let row = 0; row < pixels.length; row++) {
-    for (let col = 0; col < pixels[row].length; col++) {
-      const c = pixels[row][col];
-      if (c === 0) continue;
-      ctx.fillStyle = colors[c] || '#fff';
-      ctx.fillRect(
-        Math.floor(x - (pixels[row].length * s) / 2 + col * s),
-        Math.floor(y - (pixels.length * s) / 2 + row * s),
-        s, s
-      );
-    }
-  }
-}
 
 // Sprite definitions (small pixel grids)
-const SPRITES = {
-  normal: { // Slime
-    pixels: [
-      [0,0,1,1,1,0,0],
-      [0,1,1,1,1,1,0],
-      [1,1,2,1,2,1,1],
-      [1,1,2,1,2,1,1],
-      [1,1,1,1,1,1,1],
-      [0,1,1,3,1,1,0],
-      [0,0,1,1,1,0,0],
-    ],
-    colors: { 1: '#4ecdc4', 2: '#fff', 3: '#2a9d8f' },
-  },
-  fast: { // Bat
-    pixels: [
-      [1,0,0,0,0,0,1],
-      [1,1,0,0,0,1,1],
-      [1,1,1,1,1,1,1],
-      [0,1,2,1,2,1,0],
-      [0,0,1,1,1,0,0],
-      [0,0,0,1,0,0,0],
-    ],
-    colors: { 1: '#45b7d1', 2: '#ff4757' },
-  },
-  tank: { // Golem
-    pixels: [
-      [0,1,1,1,1,1,0],
-      [1,1,1,1,1,1,1],
-      [1,2,2,1,2,2,1],
-      [1,1,1,1,1,1,1],
-      [0,1,1,3,1,1,0],
-      [1,1,1,1,1,1,1],
-      [1,1,0,0,0,1,1],
-      [1,1,0,0,0,1,1],
-    ],
-    colors: { 1: '#a0522d', 2: '#ff4757', 3: '#8b4513' },
-  },
-  healer: { // Mage
-    pixels: [
-      [0,0,1,1,1,0,0],
-      [0,1,1,1,1,1,0],
-      [0,0,2,2,2,0,0],
-      [0,2,3,2,3,2,0],
-      [0,2,2,2,2,2,0],
-      [0,0,2,2,2,0,0],
-      [0,2,0,2,0,2,0],
-    ],
-    colors: { 1: '#9b59b6', 2: '#8e44ad', 3: '#fff' },
-  },
-  splitter: { // Wobbly slime
-    pixels: [
-      [0,0,1,1,0,0],
-      [0,1,1,1,1,0],
-      [1,1,2,2,1,1],
-      [1,1,1,1,1,1],
-      [0,1,1,1,1,0],
-      [0,0,1,1,0,0],
-    ],
-    colors: { 1: '#f39c12', 2: '#fff' },
-  },
-  boss: { // Dragon
-    pixels: [
-      [0,1,0,0,0,0,0,0,1,0],
-      [1,1,0,0,0,0,0,0,1,1],
-      [1,1,1,1,1,1,1,1,1,1],
-      [0,1,1,1,1,1,1,1,1,0],
-      [0,1,2,1,1,1,1,2,1,0],
-      [0,1,1,1,3,3,1,1,1,0],
-      [1,1,1,1,1,1,1,1,1,1],
-      [1,0,1,1,1,1,1,1,0,1],
-      [1,0,0,1,0,0,1,0,0,1],
-      [1,0,0,1,0,0,1,0,0,1],
-    ],
-    colors: { 1: '#c0392b', 2: '#ffd93d', 3: '#fff' },
-  },
-  mini: { // Small slime
-    pixels: [
-      [0,1,1,0],
-      [1,2,2,1],
-      [1,1,1,1],
-      [0,1,1,0],
-    ],
-    colors: { 1: '#f39c12', 2: '#fff' },
-  },
+// SD Chibi character drawing (Aigis-style)
+// Shared helper: draw chibi head with anime eyes
+function drawChibiHead(c, x, y, s, opts) {
+  c.save();
+  const hc = opts.hairColor;
+  const sc = opts.skinColor || '#ffe0cc';
+  const ec = opts.eyeColor || '#4488ff';
+
+  // ---- Hair back (behind face) ----
+  // Main hair volume with gradient
+  const hairGrad = c.createRadialGradient(x - s*0.1, y - s*0.2, s*0.05, x, y, s*0.6);
+  hairGrad.addColorStop(0, lightenColor(hc, 40));
+  hairGrad.addColorStop(0.6, hc);
+  hairGrad.addColorStop(1, darkenColor(hc, 30));
+  c.fillStyle = hairGrad;
+  c.beginPath();
+  c.ellipse(x, y - s*0.08, s*0.56, s*0.52, 0, 0, Math.PI*2);
+  c.fill();
+
+  // Long hair strands
+  if (opts.longHair) {
+    c.fillStyle = hc;
+    // Left strand
+    c.beginPath();
+    c.moveTo(x - s*0.48, y - s*0.1);
+    c.quadraticCurveTo(x - s*0.55, y + s*0.3, x - s*0.45, y + s*0.8);
+    c.quadraticCurveTo(x - s*0.35, y + s*0.85, x - s*0.38, y + s*0.3);
+    c.quadraticCurveTo(x - s*0.36, y, x - s*0.38, y - s*0.1);
+    c.fill();
+    // Right strand
+    c.beginPath();
+    c.moveTo(x + s*0.48, y - s*0.1);
+    c.quadraticCurveTo(x + s*0.55, y + s*0.3, x + s*0.45, y + s*0.8);
+    c.quadraticCurveTo(x + s*0.35, y + s*0.85, x + s*0.38, y + s*0.3);
+    c.quadraticCurveTo(x + s*0.36, y, x + s*0.38, y - s*0.1);
+    c.fill();
+    // Hair shine on strands
+    c.strokeStyle = lightenColor(hc, 60);
+    c.lineWidth = 1;
+    c.globalAlpha = 0.4;
+    c.beginPath();
+    c.moveTo(x - s*0.47, y + s*0.1);
+    c.quadraticCurveTo(x - s*0.48, y + s*0.4, x - s*0.44, y + s*0.6);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(x + s*0.47, y + s*0.1);
+    c.quadraticCurveTo(x + s*0.48, y + s*0.4, x + s*0.44, y + s*0.6);
+    c.stroke();
+    c.globalAlpha = 1;
+  }
+
+  // ---- Face ----
+  // Face with subtle gradient
+  const faceGrad = c.createRadialGradient(x, y - s*0.05, s*0.05, x, y + s*0.1, s*0.45);
+  faceGrad.addColorStop(0, lightenColor(sc, 15));
+  faceGrad.addColorStop(0.7, sc);
+  faceGrad.addColorStop(1, darkenColor(sc, 15));
+  c.fillStyle = faceGrad;
+  c.beginPath();
+  c.ellipse(x, y + s*0.02, s*0.42, s*0.4, 0, 0, Math.PI*2);
+  c.fill();
+
+  // Face outline
+  c.strokeStyle = darkenColor(sc, 40);
+  c.lineWidth = 1;
+  c.beginPath();
+  c.ellipse(x, y + s*0.02, s*0.42, s*0.4, 0, 0.3, Math.PI - 0.3);
+  c.stroke();
+
+  // ---- Eyes (anime-style with gradient iris + multiple highlights) ----
+  const eyeW = s * 0.13, eyeH = s * 0.17;
+  const eyeY = y + s*0.01;
+  [-1, 1].forEach(side => {
+    const ex = x + side * s * 0.16;
+
+    // Eye white with subtle shadow
+    const whiteGrad = c.createLinearGradient(ex, eyeY - eyeH, ex, eyeY + eyeH);
+    whiteGrad.addColorStop(0, '#e8e8f0');
+    whiteGrad.addColorStop(0.3, '#fff');
+    whiteGrad.addColorStop(1, '#f0f0f5');
+    c.fillStyle = whiteGrad;
+    c.beginPath();
+    c.ellipse(ex, eyeY, eyeW, eyeH, 0, 0, Math.PI*2);
+    c.fill();
+
+    // Iris with gradient (top dark, bottom lighter)
+    const irisGrad = c.createLinearGradient(ex, eyeY - eyeH*0.6, ex, eyeY + eyeH*0.6);
+    irisGrad.addColorStop(0, darkenColor(ec, 40));
+    irisGrad.addColorStop(0.4, ec);
+    irisGrad.addColorStop(1, lightenColor(ec, 30));
+    c.fillStyle = irisGrad;
+    c.beginPath();
+    c.ellipse(ex, eyeY + 1, eyeW*0.7, eyeH*0.8, 0, 0, Math.PI*2);
+    c.fill();
+
+    // Pupil
+    c.fillStyle = '#0a0a15';
+    c.beginPath();
+    c.ellipse(ex, eyeY + 1, eyeW*0.3, eyeH*0.42, 0, 0, Math.PI*2);
+    c.fill();
+
+    // Main highlight (large, top-right)
+    c.fillStyle = 'rgba(255,255,255,0.9)';
+    c.beginPath();
+    c.ellipse(ex + side*eyeW*0.25, eyeY - eyeH*0.25, eyeW*0.28, eyeH*0.22, 0.2*side, 0, Math.PI*2);
+    c.fill();
+
+    // Secondary highlight (small, bottom-left)
+    c.fillStyle = 'rgba(255,255,255,0.6)';
+    c.beginPath();
+    c.arc(ex - side*eyeW*0.15, eyeY + eyeH*0.25, eyeW*0.12, 0, Math.PI*2);
+    c.fill();
+
+    // Iris ring
+    c.strokeStyle = darkenColor(ec, 20);
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.ellipse(ex, eyeY + 1, eyeW*0.7, eyeH*0.8, 0, 0, Math.PI*2);
+    c.stroke();
+
+    // Upper eyelid (thick line)
+    c.strokeStyle = darkenColor(hc, 20);
+    c.lineWidth = 2;
+    c.beginPath();
+    c.ellipse(ex, eyeY, eyeW*1.05, eyeH*1.0, 0, Math.PI + 0.3, -0.3);
+    c.stroke();
+
+    // Eyelashes
+    c.strokeStyle = darkenColor(hc, 30);
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(ex + side*eyeW*0.9, eyeY - eyeH*0.5);
+    c.lineTo(ex + side*eyeW*1.3, eyeY - eyeH*0.8);
+    c.stroke();
+    c.beginPath();
+    c.moveTo(ex + side*eyeW*0.5, eyeY - eyeH*0.8);
+    c.lineTo(ex + side*eyeW*0.7, eyeY - eyeH*1.1);
+    c.stroke();
+
+    // Lower eyelid hint
+    c.strokeStyle = 'rgba(150,100,100,0.2)';
+    c.lineWidth = 0.8;
+    c.beginPath();
+    c.ellipse(ex, eyeY, eyeW*0.9, eyeH*0.85, 0, 0.2, Math.PI - 0.2);
+    c.stroke();
+  });
+
+  // ---- Hair bangs (on top of face) ----
+  c.fillStyle = hc;
+  // Main fringe
+  c.beginPath();
+  c.moveTo(x - s*0.45, y - s*0.15);
+  c.quadraticCurveTo(x - s*0.3, y - s*0.45, x - s*0.15, y - s*0.08);
+  c.quadraticCurveTo(x - s*0.05, y - s*0.35, x + s*0.05, y - s*0.06);
+  c.quadraticCurveTo(x + s*0.15, y - s*0.38, x + s*0.2, y - s*0.1);
+  c.quadraticCurveTo(x + s*0.35, y - s*0.42, x + s*0.45, y - s*0.15);
+  c.lineTo(x + s*0.5, y - s*0.3);
+  c.quadraticCurveTo(x, y - s*0.55, x - s*0.5, y - s*0.3);
+  c.fill();
+
+  // Hair shine streaks
+  c.strokeStyle = lightenColor(hc, 50);
+  c.lineWidth = 1.5;
+  c.globalAlpha = 0.5;
+  c.beginPath();
+  c.moveTo(x - s*0.2, y - s*0.35);
+  c.quadraticCurveTo(x - s*0.15, y - s*0.2, x - s*0.18, y - s*0.1);
+  c.stroke();
+  c.beginPath();
+  c.moveTo(x + s*0.1, y - s*0.38);
+  c.quadraticCurveTo(x + s*0.12, y - s*0.22, x + s*0.08, y - s*0.08);
+  c.stroke();
+  c.globalAlpha = 1;
+
+  // ---- Blush ----
+  c.fillStyle = 'rgba(255,130,130,0.3)';
+  [-1,1].forEach(side => {
+    c.beginPath();
+    c.ellipse(x + side*s*0.24, y + s*0.1, s*0.09, s*0.035, 0, 0, Math.PI*2);
+    c.fill();
+  });
+  // Blush lines
+  c.strokeStyle = 'rgba(255,100,100,0.15)';
+  c.lineWidth = 0.8;
+  [-1,1].forEach(side => {
+    for (let i = -1; i <= 1; i++) {
+      c.beginPath();
+      c.moveTo(x + side*s*0.19 + i*s*0.03, y + s*0.09);
+      c.lineTo(x + side*s*0.21 + i*s*0.03, y + s*0.11);
+      c.stroke();
+    }
+  });
+
+  // ---- Mouth ----
+  if (opts.mouthOpen) {
+    c.fillStyle = '#d05060';
+    c.beginPath();
+    c.ellipse(x, y + s*0.18, s*0.06, s*0.04, 0, 0, Math.PI*2);
+    c.fill();
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.ellipse(x, y + s*0.165, s*0.04, s*0.015, 0, 0, Math.PI*2);
+    c.fill();
+  } else {
+    c.strokeStyle = '#d07070';
+    c.lineWidth = 1.2;
+    c.beginPath();
+    c.arc(x, y + s*0.14, s*0.05, 0.15, Math.PI - 0.15);
+    c.stroke();
+  }
+
+  // ---- Nose hint ----
+  c.fillStyle = 'rgba(200,150,130,0.25)';
+  c.beginPath();
+  c.arc(x, y + s*0.06, s*0.015, 0, Math.PI*2);
+  c.fill();
+
+  c.restore();
+}
+
+// Color utility helpers
+function lightenColor(hex, amt) {
+  const c = hexToRgb(hex);
+  if (!c) return hex;
+  return `rgb(${Math.min(255,c.r+amt)},${Math.min(255,c.g+amt)},${Math.min(255,c.b+amt)})`;
+}
+function darkenColor(hex, amt) {
+  const c = hexToRgb(hex);
+  if (!c) return hex;
+  return `rgb(${Math.max(0,c.r-amt)},${Math.max(0,c.g-amt)},${Math.max(0,c.b-amt)})`;
+}
+function hexToRgb(hex) {
+  if (hex.startsWith('rgb')) {
+    const m = hex.match(/(\d+)/g);
+    return m ? { r: +m[0], g: +m[1], b: +m[2] } : null;
+  }
+  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  if (!result) {
+    // Handle shorthand like #fff
+    const short = /^#?([a-f\d])([a-f\d])([a-f\d])$/i.exec(hex);
+    if (short) return { r: parseInt(short[1]+short[1],16), g: parseInt(short[2]+short[2],16), b: parseInt(short[3]+short[3],16) };
+    return null;
+  }
+  return { r: parseInt(result[1],16), g: parseInt(result[2],16), b: parseInt(result[3],16) };
+}
+
+// Draw chibi body
+function drawChibiBody(c, x, y, s, opts) {
+  // Torso
+  c.fillStyle = opts.outfitColor;
+  c.beginPath();
+  c.moveTo(x - s*0.3, y);
+  c.lineTo(x - s*0.35, y + s*0.4);
+  c.lineTo(x + s*0.35, y + s*0.4);
+  c.lineTo(x + s*0.3, y);
+  c.fill();
+
+  // Neckline / skin
+  if (opts.showSkin) {
+    c.fillStyle = opts.skinColor || '#ffe0cc';
+    c.beginPath();
+    c.moveTo(x - s*0.15, y);
+    c.quadraticCurveTo(x, y + s*0.12, x + s*0.15, y);
+    c.fill();
+  }
+
+  // Belt/skirt
+  if (opts.skirt) {
+    c.fillStyle = opts.skirtColor || opts.outfitColor;
+    c.beginPath();
+    c.moveTo(x - s*0.35, y + s*0.35);
+    c.lineTo(x - s*0.42, y + s*0.6);
+    c.lineTo(x + s*0.42, y + s*0.6);
+    c.lineTo(x + s*0.35, y + s*0.35);
+    c.fill();
+  }
+
+  // Legs
+  c.fillStyle = opts.legColor || opts.skinColor || '#ffe0cc';
+  c.fillRect(x - s*0.18, y + s*0.55, s*0.12, s*0.3);
+  c.fillRect(x + s*0.06, y + s*0.55, s*0.12, s*0.3);
+
+  // Boots/shoes
+  c.fillStyle = opts.shoeColor || '#553';
+  c.fillRect(x - s*0.2, y + s*0.82, s*0.16, s*0.06);
+  c.fillRect(x + s*0.04, y + s*0.82, s*0.16, s*0.06);
+
+  // Arms
+  c.fillStyle = opts.armColor || opts.skinColor || '#ffe0cc';
+  c.save();
+  c.translate(x - s*0.35, y + s*0.05);
+  c.rotate(opts.leftArmAngle || 0.3);
+  c.fillRect(-s*0.05, 0, s*0.1, s*0.3);
+  c.restore();
+  c.save();
+  c.translate(x + s*0.35, y + s*0.05);
+  c.rotate(opts.rightArmAngle || -0.3);
+  c.fillRect(-s*0.05, 0, s*0.1, s*0.3);
+  c.restore();
+}
+
+// Draw a white tadpole (shared by all enemy types)
+function drawTadpole(c, x, y, s, phase) {
+  const headR = s * 0.4;
+  const tailLen = s * 1.2;
+  const tailW = s * 0.15;
+  const wiggle1 = Math.sin(phase * 3) * s * 0.15;
+  const wiggle2 = Math.sin(phase * 3 + 1.5) * s * 0.2;
+
+  // Tail (wavy, trailing to the left)
+  c.strokeStyle = 'rgba(255,255,255,0.85)';
+  c.lineWidth = Math.max(1, tailW);
+  c.lineCap = 'round';
+  c.beginPath();
+  c.moveTo(x - headR * 0.7, y);
+  c.bezierCurveTo(
+    x - headR - tailLen * 0.3, y + wiggle1,
+    x - headR - tailLen * 0.6, y + wiggle2,
+    x - headR - tailLen, y + wiggle1 * 0.5
+  );
+  c.stroke();
+
+  // Thinner tail tip
+  c.lineWidth = Math.max(1, tailW * 0.4);
+  c.strokeStyle = 'rgba(255,255,255,0.5)';
+  c.beginPath();
+  c.moveTo(x - headR - tailLen, y + wiggle1 * 0.5);
+  c.quadraticCurveTo(
+    x - headR - tailLen - s * 0.3, y + wiggle2 * 0.8,
+    x - headR - tailLen - s * 0.5, y + wiggle1
+  );
+  c.stroke();
+
+  // Head - white circle with slight glow
+  const headGrad = c.createRadialGradient(x - headR*0.2, y - headR*0.2, headR*0.1, x, y, headR);
+  headGrad.addColorStop(0, '#ffffff');
+  headGrad.addColorStop(0.7, '#f0f0f0');
+  headGrad.addColorStop(1, '#d8d8d8');
+  c.fillStyle = headGrad;
+  c.beginPath();
+  c.arc(x, y, headR, 0, Math.PI * 2);
+  c.fill();
+
+  // Highlight / sheen
+  c.fillStyle = 'rgba(255,255,255,0.6)';
+  c.beginPath();
+  c.ellipse(x - headR*0.25, y - headR*0.25, headR*0.3, headR*0.2, -0.5, 0, Math.PI*2);
+  c.fill();
+
+  // Eyes - small black dots
+  const eyeR = Math.max(1.5, s * 0.06);
+  const eyeSpacing = headR * 0.4;
+  [-1, 1].forEach(side => {
+    c.fillStyle = '#222';
+    c.beginPath();
+    c.arc(x + side * eyeSpacing, y - headR * 0.1, eyeR, 0, Math.PI * 2);
+    c.fill();
+    // Tiny white highlight
+    c.fillStyle = '#fff';
+    c.beginPath();
+    c.arc(x + side * eyeSpacing + 0.5, y - headR * 0.1 - 0.5, eyeR * 0.4, 0, Math.PI * 2);
+    c.fill();
+  });
+}
+
+// Enemy type drawing configs - all white tadpoles, size varies by strength
+const ENEMY_DRAW = {
+  normal: { draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
+  fast:   { draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
+  tank:   { draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
+  healer: { draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
+  splitter:{ draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
+  boss:   { draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
+  mini:   { draw(c, x, y, s, phase) { drawTadpole(c, x, y, s, phase); } },
 };
 
 function drawEnemySprite(e) {
   const bob = Math.sin(e.bobPhase) * 3;
   const ey = e.y + bob;
-  const sprite = SPRITES[e.type] || SPRITES.normal;
-  const baseScale = e.size / (sprite.pixels.length * 3);
-  const scale = Math.max(2, Math.round(baseScale * 3));
 
   // Shadow
   ctx.fillStyle = 'rgba(0,0,0,0.3)';
@@ -1336,25 +1434,42 @@ function drawEnemySprite(e) {
   ctx.ellipse(e.x, e.y + e.size/2 + 5, e.size * 0.5, 4, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Flash white on hit
+  // Hit flash: draw white overlay
+  ctx.save();
   if (e.hitFlash > 0) {
-    const flashColors = {};
-    for (const k in sprite.colors) flashColors[k] = '#fff';
-    drawPixelArt(e.x, ey, sprite.pixels, scale, flashColors);
-  } else {
-    drawPixelArt(e.x, ey, sprite.pixels, scale, sprite.colors);
+    ctx.globalAlpha = 0.5 + e.hitFlash * 0.5;
   }
 
-  // Healer aura
-  if (e.type === 'healer') {
-    ctx.strokeStyle = `rgba(155,89,182,${0.3 + Math.sin(e.bobPhase * 2) * 0.2})`;
+  // Draw character using the new system
+  const drawer = ENEMY_DRAW[e.type] || ENEMY_DRAW.normal;
+  drawer.draw(ctx, e.x, ey, e.size, e.bobPhase);
+
+  if (e.hitFlash > 0) {
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.fillStyle = `rgba(255,255,255,${e.hitFlash * 0.6})`;
+    ctx.fillRect(e.x - e.size, ey - e.size, e.size*2, e.size*2);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+
+  // Word enemy glow aura
+  if (e.hasWord) {
+    const glowAlpha = 0.3 + Math.sin(e.bobPhase * 3) * 0.15;
+    const grad = ctx.createRadialGradient(e.x, ey, e.size * 0.3, e.x, ey, e.size * 0.9);
+    grad.addColorStop(0, `rgba(255,215,0,${glowAlpha})`);
+    grad.addColorStop(1, 'rgba(255,215,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(e.x, ey, e.size * 0.9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = `rgba(255,215,0,${glowAlpha * 0.8})`;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(e.x, ey, e.size / 2 + 8, 0, Math.PI * 2);
+    ctx.arc(e.x, ey, e.size / 2 + 6 + Math.sin(e.bobPhase * 2) * 3, 0, Math.PI * 2);
     ctx.stroke();
   }
 
-  // HP bar (tanks + bosses)
+  // HP bar
   if (e.maxHp > 1) {
     const barW = e.type === 'boss' ? 80 : e.size + 10;
     const barH = e.type === 'boss' ? 6 : 4;
@@ -1370,26 +1485,20 @@ function drawEnemySprite(e) {
   const fontSize = e.type === 'boss' ? 20 : 15;
   ctx.font = `bold ${fontSize}px "Hiragino Sans", "Segoe UI", sans-serif`;
   ctx.textAlign = 'center';
-  const displayWord = game.gameMode === 'free' ? '???' : e.word;
+  const displayWord = e.hasWord ? e.word : '???';
   const tw = ctx.measureText(displayWord).width;
   const pad = 6;
   const labelY = ey - e.size/2 - (e.maxHp > 1 ? (e.type === 'boss' ? 28 : 18) : 8);
-
-  // Background
-  ctx.fillStyle = e.type === 'boss' ? 'rgba(100,0,0,0.8)' : 'rgba(0,0,0,0.75)';
+  ctx.fillStyle = e.hasWord ? 'rgba(80,0,40,0.8)' : 'rgba(0,0,0,0.75)';
   ctx.beginPath();
   ctx.roundRect(e.x - tw/2 - pad, labelY - fontSize + 2, tw + pad*2, fontSize + 6, 4);
   ctx.fill();
-
-  // Border
-  ctx.strokeStyle = e.type === 'boss' ? 'rgba(255,100,100,0.5)' : 'rgba(255,255,255,0.3)';
+  ctx.strokeStyle = e.hasWord ? 'rgba(255,180,200,0.5)' : 'rgba(255,255,255,0.3)';
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.roundRect(e.x - tw/2 - pad, labelY - fontSize + 2, tw + pad*2, fontSize + 6, 4);
   ctx.stroke();
-
-  // Text
-  ctx.fillStyle = game.gameMode === 'free' ? '#aaa' : (e.type === 'boss' ? '#ff6b6b' : '#ffd93d');
+  ctx.fillStyle = !e.hasWord ? '#aaa' : (e.type === 'boss' ? '#ff6b6b' : '#ffd93d');
   ctx.fillText(displayWord, e.x, labelY + 4);
   ctx.restore();
 }
@@ -1484,51 +1593,150 @@ function drawBackground() {
 
 function drawCastle() {
   const cx = W - 60;
-  const cy = getPathY(cx) - 30;
+  const cy = getPathY(cx) - 15;
+  const s = 55; // princess size
+  const phase = game.frameCount * 0.03;
+  const bob = Math.sin(phase) * 2;
 
-  // Castle body
-  ctx.fillStyle = '#8b7355';
-  ctx.fillRect(cx - 30, cy - 40, 60, 70);
-  ctx.fillStyle = '#9b8365';
-  ctx.fillRect(cx - 15, cy - 70, 30, 30);
+  ctx.save();
 
-  // Roof
-  ctx.fillStyle = '#c0392b';
+  // Soft glow behind princess
+  const glow = ctx.createRadialGradient(cx, cy - s*0.2, s*0.2, cx, cy - s*0.2, s*1.2);
+  glow.addColorStop(0, 'rgba(255,182,193,0.2)');
+  glow.addColorStop(1, 'rgba(255,182,193,0)');
+  ctx.fillStyle = glow;
   ctx.beginPath();
-  ctx.moveTo(cx - 20, cy - 70);
-  ctx.lineTo(cx, cy - 95);
-  ctx.lineTo(cx + 20, cy - 70);
+  ctx.arc(cx, cy - s*0.2, s*1.2, 0, Math.PI*2);
   ctx.fill();
 
-  // Flag
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = 2;
+  // Big pink dress (Peach-style ball gown)
+  // Dress bottom - wide flowing skirt
+  ctx.fillStyle = '#ff69b4';
   ctx.beginPath();
-  ctx.moveTo(cx, cy - 95);
-  ctx.lineTo(cx, cy - 115);
-  ctx.stroke();
-  ctx.fillStyle = '#ff4757';
-  ctx.beginPath();
-  ctx.moveTo(cx, cy - 115);
-  ctx.lineTo(cx + 15, cy - 110);
-  ctx.lineTo(cx, cy - 105);
+  ctx.moveTo(cx - s*0.35, cy - s*0.05);
+  ctx.quadraticCurveTo(cx - s*0.7, cy + s*0.8, cx - s*0.55, cy + s*0.85);
+  ctx.lineTo(cx + s*0.55, cy + s*0.85);
+  ctx.quadraticCurveTo(cx + s*0.7, cy + s*0.8, cx + s*0.35, cy - s*0.05);
   ctx.fill();
 
-  // Gate
-  ctx.fillStyle = '#5a4a3a';
-  ctx.fillRect(cx - 10, cy, 20, 30);
+  // Dress layer / ruffle
+  ctx.fillStyle = '#ff85c8';
+  ctx.beginPath();
+  ctx.moveTo(cx - s*0.5, cy + s*0.55);
+  for (let i = 0; i <= 6; i++) {
+    const rx = cx - s*0.5 + i * s*0.167;
+    const ry = cy + s*0.55 + Math.sin(phase*2 + i) * 3 + (i%2)*4;
+    ctx.quadraticCurveTo(rx, ry + 8, rx + s*0.08, ry);
+  }
+  ctx.lineTo(cx + s*0.5, cy + s*0.55);
+  ctx.fill();
 
-  // Battlements
-  ctx.fillStyle = '#8b7355';
-  for (let i = -2; i <= 2; i++) ctx.fillRect(cx + i * 14 - 5, cy - 50, 10, 10);
+  // Dress highlight
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.beginPath();
+  ctx.ellipse(cx - s*0.1, cy + s*0.3, s*0.15, s*0.25, -0.2, 0, Math.PI*2);
+  ctx.fill();
 
-  // Castle HP bar
+  // Upper body / bodice
+  ctx.fillStyle = '#ff1493';
+  ctx.beginPath();
+  ctx.moveTo(cx - s*0.28, cy - s*0.1);
+  ctx.lineTo(cx - s*0.35, cy + s*0.05);
+  ctx.lineTo(cx + s*0.35, cy + s*0.05);
+  ctx.lineTo(cx + s*0.28, cy - s*0.1);
+  ctx.fill();
+
+  // Gem on bodice
+  ctx.fillStyle = '#4a90d9';
+  ctx.beginPath();
+  ctx.arc(cx, cy - s*0.02, s*0.04, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)';
+  ctx.beginPath();
+  ctx.arc(cx - s*0.01, cy - s*0.03, s*0.015, 0, Math.PI*2);
+  ctx.fill();
+
+  // Neckline skin
+  ctx.fillStyle = '#ffe0d0';
+  ctx.beginPath();
+  ctx.moveTo(cx - s*0.15, cy - s*0.1);
+  ctx.quadraticCurveTo(cx, cy + s*0.02, cx + s*0.15, cy - s*0.1);
+  ctx.fill();
+
+  // Arms (gloved)
+  ctx.fillStyle = '#fff';
+  ctx.save();
+  ctx.translate(cx - s*0.35, cy - s*0.05);
+  ctx.rotate(0.3 + Math.sin(phase + 1) * 0.08);
+  ctx.fillRect(-s*0.04, 0, s*0.08, s*0.25);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(cx + s*0.35, cy - s*0.05);
+  ctx.rotate(-0.3 + Math.sin(phase) * 0.08);
+  ctx.fillRect(-s*0.04, 0, s*0.08, s*0.25);
+  ctx.restore();
+
+  // Head
+  drawChibiHead(ctx, cx, cy - s*0.42 + bob, s*0.7, {
+    hairColor: '#ffd700', skinColor: '#ffe0d0', eyeColor: '#4a90d9',
+    longHair: true, mouthOpen: false,
+  });
+
+  // Crown (Peach-style tiara)
+  const crY = cy - s*0.72 + bob;
+  ctx.fillStyle = '#ffd93d';
+  ctx.beginPath();
+  ctx.moveTo(cx - s*0.16, crY + s*0.05);
+  ctx.lineTo(cx - s*0.12, crY - s*0.06);
+  ctx.lineTo(cx - s*0.04, crY + s*0.01);
+  ctx.lineTo(cx, crY - s*0.1);
+  ctx.lineTo(cx + s*0.04, crY + s*0.01);
+  ctx.lineTo(cx + s*0.12, crY - s*0.06);
+  ctx.lineTo(cx + s*0.16, crY + s*0.05);
+  ctx.fill();
+  // Crown gems
+  ctx.fillStyle = '#ff1493';
+  ctx.beginPath();
+  ctx.arc(cx, crY - s*0.04, s*0.025, 0, Math.PI*2);
+  ctx.fill();
+  ctx.fillStyle = '#4a90d9';
+  [-1,1].forEach(side => {
+    ctx.beginPath();
+    ctx.arc(cx + side*s*0.09, crY, s*0.018, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  // Earrings
+  ctx.fillStyle = '#4a90d9';
+  [-1,1].forEach(side => {
+    ctx.beginPath();
+    ctx.arc(cx + side*s*0.25, cy - s*0.35 + bob, s*0.02, 0, Math.PI*2);
+    ctx.fill();
+  });
+
+  // HP bar above princess
   const barW = 50;
   const hpRatio = game.hp / game.maxHp;
+  const barY = cy - s*0.9 + bob;
   ctx.fillStyle = 'rgba(0,0,0,0.5)';
-  ctx.fillRect(cx - barW/2, cy - 105, barW, 6);
-  ctx.fillStyle = hpRatio > 0.5 ? '#6bcb77' : hpRatio > 0.25 ? '#ffd93d' : '#ff4757';
-  ctx.fillRect(cx - barW/2, cy - 105, barW * hpRatio, 6);
+  ctx.fillRect(cx - barW/2, barY, barW, 6);
+  ctx.fillStyle = hpRatio > 0.5 ? '#ff69b4' : hpRatio > 0.25 ? '#ffd93d' : '#ff4757';
+  ctx.fillRect(cx - barW/2, barY, barW * hpRatio, 6);
+
+  // Sparkle particles around her
+  for (let i = 0; i < 3; i++) {
+    const sx = cx + Math.sin(phase*1.5 + i*2.1) * s*0.6;
+    const sy = cy - s*0.3 + Math.cos(phase*1.2 + i*1.7) * s*0.4;
+    const sa = 0.3 + Math.sin(phase*2 + i) * 0.2;
+    ctx.globalAlpha = sa;
+    ctx.fillStyle = '#ffd93d';
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2, 0, Math.PI*2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
 }
 
 // ============================================================
@@ -1924,17 +2132,22 @@ function createEnemy(type, stageIdx) {
   const diffMul = 1 + stageIdx * 0.15;
   const wObj = pickWord(type, stageIdx);
 
+  // Boss always has a word; others ~30% chance (+5% per stage)
+  const wordChance = type === 'boss' ? 1 : 0.3 + stageIdx * 0.05;
+  const hasWord = Math.random() < wordChance;
+
   return {
     x: -40 - (type === 'boss' ? 40 : 0),
     y: getPathY(-40),
     type,
     word: wObj.word,
     wordCat: wObj.cat,
+    hasWord: hasWord, // true = must say the specific word
     speed: t.speed * diffMul,
     size: t.size,
-    hp: t.hp,
-    maxHp: t.hp,
-    score: t.score,
+    hp: hasWord ? t.hp + 1 : t.hp, // word enemies are tougher
+    maxHp: hasWord ? t.hp + 1 : t.hp,
+    score: hasWord ? Math.floor(t.score * 1.5) : t.score, // word enemies give more score
     alive: true,
     hitFlash: 0,
     bobPhase: Math.random() * Math.PI * 2,
@@ -2136,14 +2349,215 @@ function checkWaveComplete() {
   }
 }
 
-function updateWaveInterval() {
-  if (game.waveIntervalTimer <= 0) return;
-  game.waveIntervalTimer--;
-  if (game.waveIntervalTimer <= 0) {
+// Reward scene girl configs (matches title girls)
+const REWARD_GIRLS = [
+  { hairColor: '#ff69b4', skinColor: '#ffe0d0', eyeColor: '#e91e90', outfitColor: '#ff1493', skirtColor: '#c71585', shoeColor: '#aa1070', longHair: true, name: 'ピンク' },
+  { hairColor: '#7ec8e3', skinColor: '#fff0e8', eyeColor: '#4a90d9', outfitColor: '#6a5acd', skirtColor: '#483d8b', shoeColor: '#3a2a6a', longHair: false, name: 'ブルー' },
+  { hairColor: '#ff4444', skinColor: '#ffe5d5', eyeColor: '#ff2222', outfitColor: '#dc143c', skirtColor: '#8b0000', shoeColor: '#660000', longHair: false, name: 'レッド' },
+  { hairColor: '#ffd700', skinColor: '#fff2e6', eyeColor: '#32cd32', outfitColor: '#fff', skirtColor: '#90ee90', shoeColor: '#60aa60', longHair: true, name: 'ゴールド' },
+];
+
+// Reward scene state
+const rewardScene = {
+  active: false,
+  timer: 0,
+  maxTime: 300, // 5 sec @ 60fps
+  girlIdx: 0,
+  tadpoles: [],
+};
+
+function initRewardScene() {
+  rewardScene.active = true;
+  rewardScene.timer = rewardScene.maxTime;
+  rewardScene.girlIdx = Math.floor(Math.random() * REWARD_GIRLS.length);
+
+  // Create crawling tadpoles
+  rewardScene.tadpoles = [];
+  const count = 8 + Math.floor(Math.random() * 5);
+  for (let i = 0; i < count; i++) {
+    rewardScene.tadpoles.push({
+      // Position relative to girl center (normalized -1 to 1)
+      rx: (Math.random() - 0.5) * 1.2,
+      ry: (Math.random() - 0.5) * 1.6,
+      speed: 0.003 + Math.random() * 0.005,
+      angle: Math.random() * Math.PI * 2,
+      size: 10 + Math.random() * 10,
+      wobbleOff: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+function updateRewardScene() {
+  if (!rewardScene.active) return;
+  rewardScene.timer--;
+
+  // Update tadpole positions (crawling around)
+  rewardScene.tadpoles.forEach(t => {
+    t.angle += (Math.random() - 0.5) * 0.3;
+    t.rx += Math.cos(t.angle) * t.speed;
+    t.ry += Math.sin(t.angle) * t.speed;
+    // Keep within body bounds
+    t.rx = Math.max(-0.55, Math.min(0.55, t.rx));
+    t.ry = Math.max(-0.8, Math.min(0.7, t.ry));
+  });
+
+  if (rewardScene.timer <= 0) {
+    rewardScene.active = false;
     game.wave++;
     startWave();
   }
 }
+
+function drawRewardScene() {
+  if (!rewardScene.active) return;
+  const progress = 1 - rewardScene.timer / rewardScene.maxTime;
+  const fadeIn = Math.min(1, progress * 5);
+  const fadeOut = Math.min(1, rewardScene.timer / 30);
+  const alpha = Math.min(fadeIn, fadeOut);
+
+  ctx.save();
+  ctx.globalAlpha = alpha;
+
+  // Dark overlay
+  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillRect(0, 0, W, H);
+
+  // Pink vignette
+  const vig = ctx.createRadialGradient(W/2, H/2, 50, W/2, H/2, H*0.7);
+  vig.addColorStop(0, 'rgba(255,100,150,0.15)');
+  vig.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = vig;
+  ctx.fillRect(0, 0, W, H);
+
+  const girl = REWARD_GIRLS[rewardScene.girlIdx];
+  const gx = W / 2;
+  const gy = H / 2 + 30;
+  const gs = 180; // Big girl
+
+  // Draw girl body
+  drawChibiBody(ctx, gx, gy + gs*0.05, gs*0.85, {
+    outfitColor: girl.outfitColor, skinColor: girl.skinColor,
+    showSkin: true, skirt: true, skirtColor: girl.skirtColor,
+    legColor: girl.skinColor, shoeColor: girl.shoeColor,
+    leftArmAngle: 0.6 + Math.sin(game.frameCount * 0.05) * 0.1,
+    rightArmAngle: -0.6 + Math.sin(game.frameCount * 0.05 + 1) * 0.1,
+    armColor: girl.skinColor,
+  });
+
+  // Draw girl head (flustered expression)
+  drawChibiHead(ctx, gx, gy - gs*0.32, gs*0.8, {
+    hairColor: girl.hairColor, skinColor: girl.skinColor,
+    eyeColor: girl.eyeColor, longHair: girl.longHair,
+    mouthOpen: true,
+  });
+
+  // Blush marks
+  ctx.fillStyle = 'rgba(255,100,100,0.4)';
+  ctx.beginPath();
+  ctx.ellipse(gx - gs*0.22, gy - gs*0.22, gs*0.08, gs*0.04, 0, 0, Math.PI*2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(gx + gs*0.22, gy - gs*0.22, gs*0.08, gs*0.04, 0, 0, Math.PI*2);
+  ctx.fill();
+
+  // Draw crawling tadpoles on her body
+  rewardScene.tadpoles.forEach((t, i) => {
+    const tx = gx + t.rx * gs * 0.8;
+    const ty = gy + t.ry * gs * 0.5;
+    const phase = game.frameCount * 0.1 + t.wobbleOff;
+    const sz = t.size;
+    const headR = sz * 0.4;
+    const tailWig = Math.sin(phase * 3) * sz * 0.15;
+
+    // Shadow under tadpole for visibility
+    ctx.fillStyle = 'rgba(0,0,0,0.25)';
+    ctx.beginPath();
+    ctx.ellipse(tx, ty + headR * 0.3, headR * 1.1, headR * 0.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Mini tail (to the left, trailing)
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = Math.max(2, sz * 0.15);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(tx - headR * 0.5, ty);
+    ctx.quadraticCurveTo(
+      tx - headR - sz * 0.5, ty + tailWig,
+      tx - headR - sz * 0.9, ty + tailWig * 0.7
+    );
+    ctx.stroke();
+
+    // Mini head
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(tx, ty, headR, 0, Math.PI * 2);
+    ctx.fill();
+    // Head highlight
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.beginPath();
+    ctx.arc(tx - headR*0.2, ty - headR*0.2, headR*0.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tiny eyes
+    [-1, 1].forEach(side => {
+      ctx.fillStyle = '#333';
+      ctx.beginPath();
+      ctx.arc(tx + side * headR * 0.35, ty - headR * 0.1, Math.max(0.5, sz * 0.04), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  });
+
+  // Floating hearts
+  for (let i = 0; i < 6; i++) {
+    const hx = gx + Math.sin(game.frameCount * 0.03 + i * 1.1) * gs * 0.8;
+    const hy = gy - gs*0.5 - (game.frameCount * 0.5 + i * 20) % (gs * 0.8);
+    ctx.globalAlpha = alpha * (0.3 + Math.sin(game.frameCount * 0.05 + i) * 0.2);
+    ctx.fillStyle = '#ff69b4';
+    drawSmallHeart(ctx, hx, hy, 6 + i % 3 * 2);
+  }
+  ctx.globalAlpha = alpha;
+
+  // Text
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 28px "Hiragino Sans", sans-serif';
+  ctx.fillStyle = '#ff69b4';
+  ctx.shadowColor = '#ff1493';
+  ctx.shadowBlur = 15;
+  const msgs = ['きゃっ…♡', 'やだ…くすぐったい♡', 'んっ…♡', 'ひゃぁ…♡', 'だめぇ…♡'];
+  const msgIdx = Math.floor((rewardScene.maxTime - rewardScene.timer) / 60) % msgs.length;
+  ctx.fillText(msgs[msgIdx], gx, gy + gs * 0.7);
+
+  // "WAVE CLEAR" header
+  ctx.font = 'bold 36px "Hiragino Sans", sans-serif';
+  ctx.fillStyle = '#ffd93d';
+  ctx.shadowColor = '#ffaa00';
+  ctx.shadowBlur = 20;
+  ctx.fillText('WAVE CLEAR ♡', gx, 50);
+
+  // Next wave info
+  ctx.font = '18px "Hiragino Sans", sans-serif';
+  ctx.fillStyle = '#aab';
+  ctx.shadowBlur = 0;
+  const nextW = game.wave + 1;
+  if (nextW < game.waveData.length) {
+    const nd = game.waveData[nextW];
+    ctx.fillText(`次: WAVE ${nextW + 1} - 敵${nd.count}体${nd.isBoss ? ' [BOSS]' : ''}`, gx, 80);
+  }
+
+  ctx.restore();
+}
+
+function updateWaveInterval() {
+  if (game.waveIntervalTimer <= 0) return;
+
+  // Switch to reward scene on first frame
+  if (!rewardScene.active && game.waveIntervalTimer > 0) {
+    initRewardScene();
+    game.waveIntervalTimer = 0; // Let reward scene handle timing
+    return;
+  }
+}
+
 
 function startWave() {
   game.spawnIndex = 0;
@@ -2261,34 +2675,35 @@ function checkWordMatch(transcript) {
   const normalized = transcript.replace(/\s/g, '');
   if (normalized.length < 2) return;
 
-  if (game.gameMode === 'free') {
-    // Free mode: attack the enemy closest to the castle (highest x)
-    const alive = game.enemies.filter(e => e.alive);
+  // HYBRID MODE: first check if spoken word matches any word-enemy
+  let matchedWordEnemy = false;
+  for (const e of game.enemies) {
+    if (!e.alive || !e.hasWord) continue;
+    if (matchesWord(normalized, e.word)) {
+      hitEnemy(e);
+      matchedWordEnemy = true;
+      break;
+    }
+  }
+
+  // If no word-enemy matched, free-attack the frontmost non-word enemy (or any enemy)
+  if (!matchedWordEnemy) {
+    const alive = game.enemies.filter(e => e.alive && !e.hasWord);
+    // If all remaining are word-enemies, don't free-attack them
     if (alive.length === 0) return;
     const target = alive.reduce((a, b) => a.x > b.x ? a : b);
 
-    // Determine category from spoken word content (hiragana + kanji + katakana)
+    // Determine category from spoken word
     const normalizedHira = kataToHira(normalized);
     const loveWords = ['すき', 'らぶ', 'あい', 'きゅん', 'どき', 'ちゅ', 'ぎゅ', 'なで', 'だいすき', 'はーと', 'きもち',
                        '好き', '大好き', '愛', 'ラブ', 'キュン', 'ドキ', 'ハート', '気持ち'];
     const isLove = loveWords.some(w => normalized.includes(w) || normalizedHira.includes(kataToHira(w)));
     target.wordCat = isLove ? 'love' : 'ecchi';
 
-    // Override word for level calculation (use spoken text length)
     const origWord = target.word;
     target.word = normalized;
     hitEnemyFree(target, normalized);
-    // Restore display word if still alive
     if (target.alive) target.word = origWord;
-  } else {
-    // Word mode: match enemy's specific word (with alias/kanji support)
-    for (const e of game.enemies) {
-      if (!e.alive) continue;
-      if (matchesWord(normalized, e.word)) {
-        hitEnemy(e);
-        break;
-      }
-    }
   }
 }
 
@@ -2586,6 +3001,7 @@ function gameLoop() {
     updateSpawner();
     updateEnemies();
     updateWaveInterval();
+    updateRewardScene();
     checkWaveComplete();
     updateCombo();
     updateMagicCircles();
@@ -2609,6 +3025,7 @@ function gameLoop() {
   drawFlash();
   drawCombo();
   drawWaveAnnounce();
+  drawRewardScene();
 
   ctx.restore();
   requestAnimationFrame(gameLoop);
@@ -2624,19 +3041,6 @@ document.getElementById('startBtn').addEventListener('click', () => {
 
 document.getElementById('backToTitle').addEventListener('click', showTitle);
 
-// Mode toggle
-document.getElementById('modeWord').addEventListener('click', () => {
-  game.gameMode = 'word';
-  document.getElementById('modeWord').classList.add('active');
-  document.getElementById('modeFree').classList.remove('active');
-  document.getElementById('modeDesc').textContent = '敵の頭上のワードを発声して討伐！';
-});
-document.getElementById('modeFree').addEventListener('click', () => {
-  game.gameMode = 'free';
-  document.getElementById('modeFree').classList.add('active');
-  document.getElementById('modeWord').classList.remove('active');
-  document.getElementById('modeDesc').textContent = '何でも叫べ！声で最前線の敵を攻撃！長い言葉ほど強力♡';
-});
 
 document.getElementById('retryBtn').addEventListener('click', () => startStage(game.currentStage));
 document.getElementById('goBackBtn').addEventListener('click', showStageSelect);
